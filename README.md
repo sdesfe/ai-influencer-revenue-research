@@ -8,3 +8,7 @@ Research project (Cultural Data and AI, UvA) on how AI-generated Instagram influ
 - `data/coded.csv` – one row per account, 1/0 per strategy
 
 Run locally: `python scripts/make_notebook.py`, execute the notebook, then `python scripts/build.py`. Site is served by GitHub Pages from `docs/`.
+
+## Collecting and coding on your own laptop
+
+See `LOCAL.md`: `scripts/collect.py` (Instaloader: first 4 posts, 10 comments each, bio-link pages up to 3 clicks deep) and `scripts/code_with_ollama.py` (local model `qwen2.5:7b`, text only, with a check that every quoted piece of evidence really appears in the collected text).
