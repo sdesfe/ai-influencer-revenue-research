@@ -195,6 +195,75 @@ plt.show()
 """)
 
 md("""
+## 7b. Textual evidence: how each account says it makes money
+
+The dictionary counts signals; this table is the close reading behind it. For each account we copied the exact words from the bio or caption that state *how* it earns (or tries to earn) money, and marked how direct the evidence is:
+
+* `stated`: the account names what it sells or who it works for, and how to get it.
+* `implied`: a tag, link or label points to a deal, but the text does not say it is paid.
+* `none`: nothing in the collected bio and caption says how the account makes money.
+
+None of the evidence shows that money is actually earned, only how the account presents its business.
+""")
+code("""
+evidence = [
+    # handle, mechanism, certainty, exact words from bio or caption
+    ('sacredlysavage', 'own AI courses/tools, sold via comment-to-DM', 'stated', 'Comment STUDIO for AiMUSE Creative Director Studio. Comment MUSE for AiMUSE Alchemy. / AI Quickstart Bootcamp'),
+    ('aiwithsaga', 'own AI tutorials/prompts, sold via comment-to-DM', 'stated', 'Inside GOLD AI, you’ll find tutorials, prompts… Comment SAGA and I’ll send you a FREE sneak peek'),
+    ('shidah_ai', 'AI courses + paid work for brands', 'stated', 'Work with me or Explore courses below / comment LEARN / you can do this for your brand… and get paid for it'),
+    ('anayainfluences', 'own prompt pack + recruits affiliates', 'stated', 'Meet BADDIE PROMPTS… Affiliate opportunity to earn commissions. One time. Lifetime access… comment below BADDIE'),
+    ('yayadigitalai', 'own AI course + affiliate marketing', 'stated', 'Inside The AI Blueprint… Tap the link in my bio / Digital products + affiliate marketing'),
+    ('theryderraine', 'own AI course/community via comment-to-DM', 'stated', 'Comment “START” to learn how to create content… / Turn attention into income. Join the Lab'),
+    ('the.raealina', 'own ebooks with a price', 'stated', 'Get The Flirting Text Vault… and The Art of Texting Women together for just $20!'),
+    ('kyleai_', 'online community on Skool (price not visible)', 'stated', 'I invented AI OFM. skool.com/startaiofm'),
+    ('magazineluiza', 'sales mascot of the retailer Magalu', 'stated', 'Influenciadora Virtual #magalu / Compre comigo pelo WhatsApp'),
+    ('iamxalara', 'chat and subscription', 'stated', 'You can chat with me… via WhatsApp… If you subscribe to my Instagram channel'),
+    ('noonoouri', 'signed artist and model, brand campaign', 'stated', 'artist @imgmodels worldwide @warnermusic.de artist / powered by: @fortnite'),
+    ('rina.8k', 'job for an airline', 'stated', 'I’ll be with you on the flight safety video (Korean Air Cabin Training Institute)'),
+    ('albarenai', 'TV host', 'stated', 'Host virtual @supervivientestv'),
+    ('katsukokoiso.ai', 'commissioned music video', 'stated', 'My visual for @steveaoki feat. Meryll - “Easy”'),
+    ('kyraonig', 'brand collaborations', 'stated', 'As seen on Shark Tank India. collab - [email] / Highlights: CaratLane, Kyra x boAt, Kyra x realme'),
+    ('fit_aitana', 'brand ambassador, run by an agency', 'stated', 'Powered by @theclueless.ai @hintsuite.ai Ambassador'),
+    ('rozy.gram', 'font made with a design company, run by a company', 'stated', 'Special thanks to Yoon Design Group / contact@locus-x.com'),
+    ('miazelu', 'music release, run by a studio', 'stated', 'Endless Summer - out now, by @zeluhouse'),
+    ('nava_null', 'music release', 'stated', 'will be available on all streaming platforms soon'),
+    ('imma.gram', 'beauty brand post, Amazon link', 'implied', 'Thank you @chanelofficial @chanel.beauty / amzlink.to'),
+    ('natt.alia2007', 'promotes an app (relation not stated)', 'implied', 'AI virtual try-on app Perchia is out now… Link in bio.'),
+    ('lilmiquela', 'music (streaming link)', 'implied', 'ffm.to/prototypelisten'),
+    ('millasofiafin', 'music', 'implied', 'Virtual artist. AI-assisted music & cinematic visuals. Listen & explore below'),
+    ('ruuui_li', 'music covers on YouTube', 'implied', 'Kpop master | sing | dance… YouTube | ruicovery'),
+    ('leyalovenature', 'ambassador for an AI tool company', 'implied', 'Openart_ai ethics ambassador / Made with tools from @openart_ai'),
+    ('eysanaksoytr', 'football club tag', 'implied', '@mosalah @trabzonspor'),
+    ('aiemilyrae', 'open for collaborations', 'implied', 'Collabs - [email]'),
+    ('ai.serenay', 'open for collaborations, run by an agency', 'implied', 'Collab: [email]. Created by @ai.furkansahin. medusaaigency.com'),
+    ('grannyspills', 'run by a studio', 'implied', 'Birthed by @blurstudios.ai'),
+    ('esther.olofsson', 'moved to a new account, run by a creator', 'implied', 'Follow my new travel account @estherolofssonexplores / linktr.ee'),
+    ('plusticboy', 'run by a company', 'implied', '🧠:@aww.tokyo'),
+    ('naina_avtr', 'actor (no deal named)', 'implied', 'Actor, Influencer, Fashionista'),
+    ('troplanduniverse', 'nothing stated', 'none', ''),
+    ('basedxlily', 'nothing stated', 'none', ''),
+    ('here.me.lucy', 'contact email only', 'none', '[email]'),
+    ('divas_a.i', 'nothing stated', 'none', ''),
+    ('stylesiren_luna', 'nothing stated', 'none', ''),
+    ('arielladurand', 'nothing stated', 'none', ''),
+    ('phoenixmcewan', 'nothing stated', 'none', ''),
+    ('luciamoreno.fit', 'nothing stated', 'none', ''),
+]
+
+df_evidence = pd.DataFrame(evidence, columns=['handle', 'mechanism', 'certainty', 'evidence'])
+df_evidence = df_evidence.merge(df[['handle', 'followers']], on='handle')
+
+pd.set_option('display.max_colwidth', 200)
+print(df_evidence['certainty'].value_counts())
+df_evidence['order'] = df_evidence['certainty'].map({'stated': 0, 'implied': 1, 'none': 2})
+df_evidence.sort_values(['order', 'followers'], ascending=[True, False]).drop(columns='order')
+""")
+
+md("""
+> **Methods note: reading against counting.** The table and the dictionary do not agree everywhere: the dictionary marks `link_in_bio` for any arrow, while the reading only accepts a link when the text says what is behind it. The table is slower to make and cannot scale to thousands of accounts, but it is the check that the counts above need.
+""")
+
+md("""
 ## 8. Optional: a Hugging Face model against the dictionary
 
 *(needs a GPU runtime; set `RUN_MODEL = True`)*
