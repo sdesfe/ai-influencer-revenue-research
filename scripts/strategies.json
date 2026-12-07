@@ -1,0 +1,12 @@
+{
+  "link_in_bio": {"label": "Link in bio", "keywords": ["link in bio", "linktr.ee", "beacons.ai", "stan.store", "systeme.io", "↓", "tap the link", "learn & start", "start here"]},
+  "comment_to_dm": {"label": "Comment to get DM", "keywords": ["comment \"", "comment '", "comment “", "drop \"", "drop '", "dm me", "i'll send", "i will send", "dm for"]},
+  "digital_products": {"label": "Own digital products (ebooks, courses, prompts)", "keywords": ["ebook", "e-book", "course", "prompt book", "prompt pack", "guide", "template", "bundle", "masterclass"]},
+  "coaching_community": {"label": "Coaching / paid community", "keywords": ["skool.com", "coach", "mentorship", "community", "academy", "learn how", "learn to create"]},
+  "merch_physical": {"label": "Merch / physical products", "keywords": ["merch", "shop", "store", "camiseta", "t-shirt", "hoodie drop", "collection"]},
+  "brand_collabs": {"label": "Brand collaborations / sponsorship", "keywords": ["collab", "collabs", "pr:", "inquiries", "@gmail.com", "talents.com", "houseofplayer", " x ", "partnership", "#ad", "sponsored"]},
+  "affiliate": {"label": "Affiliate links", "keywords": ["affiliate", "referral", "use code", "discount code", "amazon"]},
+  "subscription_platform": {"label": "Subscription platforms (Fanvue, Patreon...)", "keywords": ["fanvue", "patreon", "onlyfans", "ofm", "exclusive"]},
+  "media_entertainment": {"label": "Media / music / TV work", "keywords": ["out now", "spotify", "youtube", "youtu.be", "music", "host virtual", "actor", "shark tank"]},
+  "agency_creator_studio": {"label": "Run by agency / studio", "keywords": ["created by", "agency", "aigency", "by @", "studio", "powered by", "talents"]}
+}
