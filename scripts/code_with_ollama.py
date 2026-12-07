@@ -1,9 +1,10 @@
 """Code each collected account with a local language model (Ollama), text only.
 
 Before the first run:
-    ollama pull qwen2.5:7b
+    ollama list            (gemma4:e4b must be in the list)
 Then:
     python scripts/code_with_ollama.py
+    python scripts/code_with_ollama.py --model qwen2.5:7b   (to try another model)
 
 Reads data/local/collected.jsonl (made by collect.py) and writes data/ollama_coded.csv:
 one row per mechanism the model finds, with the exact quote and where it was found.
@@ -18,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IN = os.path.join(ROOT, 'data', 'local', 'collected.jsonl')
 OUT = os.path.join(ROOT, 'data', 'ollama_coded.csv')
 OUT_LINKS = os.path.join(ROOT, 'data', 'ollama_bio_links.csv')   # one row per account: does the bio link sell?
-MODEL = 'qwen2.5:7b'
+MODEL = 'gemma4:e4b'   # already on Sofía's laptop; any Ollama model name works, e.g. qwen2.5:7b
 
 MECHANISMS = ['own_digital_products', 'comment_to_dm', 'link_in_bio_sales', 'affiliate', 'brand_deals',
               'paid_work_for_company', 'music_or_media', 'subscription_or_chat', 'physical_products',
@@ -55,6 +56,10 @@ def material(rec):
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--model', default=MODEL)
+    model = parser.parse_args().model
     records = [json.loads(line) for line in open(IN, encoding='utf-8')]
     rows, link_rows = [], []
     for rec in records:
@@ -63,7 +68,7 @@ def main():
             continue
         text = material(rec)
         print('coding', rec['handle'])
-        reply = ollama.chat(model=MODEL, format='json', options={'temperature': 0},
+        reply = ollama.chat(model=model, format='json', options={'temperature': 0},
                             messages=[{'role': 'system', 'content': INSTRUCTIONS},
                                       {'role': 'user', 'content': text}])
         try:

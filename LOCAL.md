@@ -11,9 +11,9 @@ Two scripts: `scripts/collect.py` collects, `scripts/code_with_ollama.py` codes 
    ```
 3. Install Ollama from https://ollama.com, then:
    ```
-   ollama pull qwen2.5:7b
+   ollama list
    ```
-   (about 4.7 GB; fits a 6 GB graphics card such as an RTX 2060)
+   The script uses `gemma4:e4b`. If it is not in the list: `ollama pull gemma4:e4b`. Another model can be chosen with `--model`, e.g. `python scripts/code_with_ollama.py --model qwen2.5:7b`.
 
 ## 2. Log in to Instagram (once)
 

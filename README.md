@@ -11,4 +11,4 @@ Run locally: `python scripts/make_notebook.py`, execute the notebook, then `pyth
 
 ## Collecting and coding on your own laptop
 
-See `LOCAL.md`: `scripts/collect.py` (Instaloader: first 4 posts, 10 comments each, the page behind the bio link) and `scripts/code_with_ollama.py` (local model `qwen2.5:7b`, text only, plus a judgement of whether the bio link sells or promotes something, with a check that every quoted piece of evidence really appears in the collected text).
+See `LOCAL.md`: `scripts/collect.py` (Instaloader: first 4 posts, 10 comments each, the page behind the bio link) and `scripts/code_with_ollama.py` (local model `gemma4:e4b`, text only, plus a judgement of whether the bio link sells or promotes something, with a check that every quoted piece of evidence really appears in the collected text).
