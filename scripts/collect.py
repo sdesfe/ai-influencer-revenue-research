@@ -1,4 +1,4 @@
-"""Collect posts, comments and bio-link pages for every account in data/influencers.csv.
+"""Collect posts, comments and the bio-link page for every account in data/influencers.csv.
 
 Runs on your own laptop. Before the first run, log in once with a spare Instagram account:
     instaloader --login YOUR_SPARE_ACCOUNT
@@ -22,8 +22,8 @@ OUT = os.path.join(ROOT, 'data', 'local', 'collected.jsonl')
 
 N_POSTS = 4          # first posts on the profile grid (pinned posts come first)
 N_COMMENTS = 10      # first comments per post
-LINK_DEPTH = 3       # bio link -> next page -> one more
-MAX_PAGES = 6        # pages per account, at most
+LINK_DEPTH = 1       # only the page the bio link opens, no further clicks
+MAX_PAGES = 1        # one page per account
 PAGE_CHARS = 3000    # text kept per page
 
 # a link is followed only if its address or its text looks like selling or joining something

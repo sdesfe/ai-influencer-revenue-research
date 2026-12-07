@@ -17,6 +17,7 @@ import ollama
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IN = os.path.join(ROOT, 'data', 'local', 'collected.jsonl')
 OUT = os.path.join(ROOT, 'data', 'ollama_coded.csv')
+OUT_LINKS = os.path.join(ROOT, 'data', 'ollama_bio_links.csv')   # one row per account: does the bio link sell?
 MODEL = 'qwen2.5:7b'
 
 MECHANISMS = ['own_digital_products', 'comment_to_dm', 'link_in_bio_sales', 'affiliate', 'brand_deals',
@@ -32,7 +33,13 @@ For each one give:
 - quote: the exact words from the material that show it (copy them, max 30 words)
 - source: bio, post1, post2, post3, post4, comments, or link_page
 If nothing shows how the account makes money, return one item with mechanism "none".
-Do not guess beyond the material. Answer only with JSON: {{"items": [{{"mechanism": "", "certainty": "", "quote": "", "source": ""}}]}}"""
+Also judge the page behind the bio link (LINK PAGE), if there is one:
+- sells: "yes" if the page sells or promotes a product, service, course, subscription, booking or offer from the account;
+  "no" if it does not (for example only social media links or a personal page); "unclear" if the page text is empty or too short; "no link" if there is no bio link
+- what: in a few words, what is sold or promoted (empty if nothing)
+- quote: the exact words from the link page that show it (max 30 words)
+Do not guess beyond the material. Answer only with JSON:
+{{"items": [{{"mechanism": "", "certainty": "", "quote": "", "source": ""}}], "bio_link": {{"sells": "", "what": "", "quote": ""}}}}"""
 
 
 def material(rec):
@@ -49,7 +56,7 @@ def material(rec):
 
 def main():
     records = [json.loads(line) for line in open(IN, encoding='utf-8')]
-    rows = []
+    rows, link_rows = [], []
     for rec in records:
         if 'error' in rec:
             rows.append({'handle': rec['handle'], 'mechanism': 'not collected', 'certainty': '', 'quote': rec['error'], 'source': '', 'quote_found': ''})
@@ -60,9 +67,19 @@ def main():
                             messages=[{'role': 'system', 'content': INSTRUCTIONS},
                                       {'role': 'user', 'content': text}])
         try:
-            items = json.loads(reply['message']['content']).get('items', [])
+            answer = json.loads(reply['message']['content'])
+            items = answer.get('items', [])
+            link = answer.get('bio_link') or {}
         except json.JSONDecodeError:
             items = [{'mechanism': 'model gave no valid JSON', 'certainty': '', 'quote': reply['message']['content'][:200], 'source': ''}]
+            link = {}
+        page = next((p for p in rec.get('link_pages', []) if 'text' in p), {})
+        link_quote = str(link.get('quote', ''))
+        link_rows.append({'handle': rec['handle'], 'bio_link': rec.get('bio_link') or '',
+                          'sells': link.get('sells', '') if rec.get('bio_link') else 'no link',
+                          'what': link.get('what', ''), 'quote': link_quote,
+                          'quote_found': link_quote.lower()[:60] in page.get('text', '').lower() if link_quote else '',
+                          'page_chars': len(page.get('text', ''))})
         for item in items:
             quote = str(item.get('quote', ''))
             rows.append({'handle': rec['handle'], 'followers': rec.get('followers'),
@@ -74,6 +91,11 @@ def main():
         writer = csv.DictWriter(f, fieldnames=['handle', 'followers', 'mechanism', 'certainty', 'quote', 'source', 'quote_found'])
         writer.writeheader()
         writer.writerows(rows)
+    with open(OUT_LINKS, 'w', newline='', encoding='utf-8') as f:
+        writer = csv.DictWriter(f, fieldnames=['handle', 'bio_link', 'sells', 'what', 'quote', 'quote_found', 'page_chars'])
+        writer.writeheader()
+        writer.writerows(link_rows)
+    print(f'bio link judgements written to {OUT_LINKS}')
     found = sum(1 for r in rows if r['quote_found'] is True)
     print(f'{len(rows)} codes written to {OUT}; {found} quotes found word for word in the material')
 
