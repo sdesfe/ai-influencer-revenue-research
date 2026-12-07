@@ -1,47 +1,38 @@
-"""Code each influencer's revenue strategies from bio + caption and build docs/index.html.
+"""Builds docs/index.html from data/coded.csv (the output of notebooks/revenue_analysis.ipynb).
 Run: python scripts/build.py"""
-import csv, json, html, os
-from collections import Counter
+import csv, html, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-rules = json.load(open(os.path.join(ROOT, "scripts", "strategies.json"), encoding="utf-8"))
+LABELS = {
+    'link_in_bio': 'Link in bio', 'music_media': 'Music / media work', 'brand_deals': 'Brand deals / ambassador',
+    'comment_to_dm': 'Comment to get a DM', 'sells_ai_education': 'Sells AI education (courses, prompts)',
+    'products_or_apps': 'Products or apps', 'affiliate': 'Affiliate links', 'chat_or_subscription': 'Chat / subscription',
+    'no_visible_revenue': 'No visible revenue strategy', 'run_by_company': 'Names a company or studio behind it',
+}
 
-rows = list(csv.DictReader(open(os.path.join(ROOT, "data", "influencers.csv"), encoding="utf-8")))
-rows.sort(key=lambda r: int(r["followers"] or 0), reverse=True)
+rows = list(csv.DictReader(open(os.path.join(ROOT, 'data', 'coded.csv'), encoding='utf-8')))
+rows.sort(key=lambda r: int(r['followers']), reverse=True)
+n = len(rows)
 
-counts = Counter()
-coded = []
-for r in rows:
-    text = (" " + r["bio"] + " " + r["post_caption"] + " ").lower()
-    found = [k for k, v in rules.items() if any(w.lower() in text for w in v["keywords"])]
-    counts.update(found)
-    coded.append({**r, "strategies": found})
+def fmt(x):
+    x = int(x)
+    return f'{x/1e6:.1f}M' if x >= 1e6 else f'{x/1e3:.0f}K' if x >= 1e3 else str(x)
 
-# coded dataset for analysis in other tools
-with open(os.path.join(ROOT, "data", "coded.csv"), "w", newline="", encoding="utf-8") as f:
-    w = csv.writer(f)
-    w.writerow(["handle", "followers"] + list(rules))
-    for r in coded:
-        w.writerow([r["handle"], r["followers"]] + [int(k in r["strategies"]) for k in rules])
+counts = {k: sum(int(r[k]) for r in rows) for k in LABELS}
+bars = ''.join(
+    f'<div class="bar"><span>{LABELS[k]}</span><div class="track"><div class="fill" style="width:{100*c/n:.0f}%"></div></div><b>{c}/{n}</b></div>'
+    for k, c in sorted(counts.items(), key=lambda kv: -kv[1]))
 
-def fmt(n):
-    n = int(n or 0)
-    return f"{n/1000:.1f}K" if n >= 1000 else str(n)
-
-n = len(coded)
-bars = "".join(
-    f'<div class="bar"><span>{html.escape(rules[k]["label"])}</span>'
-    f'<div class="track"><div class="fill" style="width:{100*c/n:.0f}%"></div></div><b>{c}/{n}</b></div>'
-    for k, c in counts.most_common())
-trs = "".join(
+trs = ''.join(
     f'<tr><td><a href="https://www.instagram.com/{html.escape(r["handle"])}/">@{html.escape(r["handle"])}</a></td>'
-    f'<td class="num">{fmt(r["followers"])}</td>'
-    f'<td>{"".join(f"<span class=tag>{html.escape(rules[k]["label"])}</span>" for k in r["strategies"]) or "<i>none detected</i>"}</td>'
+    f'<td class="num">{fmt(r["followers"])}</td><td>{r["tier"]}</td>'
+    f'<td>{"".join(f"<span class=tag>{LABELS[k]}</span>" for k in LABELS if k != "no_visible_revenue" and r[k] == "1") or "<i>none visible</i>"}</td>'
     f'<td class="small">{html.escape(r["bio"])}</td>'
-    f'<td class="small"><a href="{html.escape(r["post_link"])}">post</a>: {html.escape(r["post_caption"][:160])}</td></tr>'
-    for r in coded)
+    f'<td class="small"><a href="{html.escape(r["post_link"])}">post</a>: {html.escape(r["post_caption"][:180])}</td></tr>'
+    for r in rows)
 
-page = open(os.path.join(ROOT, "scripts", "template.html"), encoding="utf-8").read()
-page = page.replace("{{N}}", str(n)).replace("{{BARS}}", bars).replace("{{ROWS}}", trs)
-open(os.path.join(ROOT, "docs", "index.html"), "w", encoding="utf-8").write(page)
-print(f"Built site with {n} accounts")
+page = open(os.path.join(ROOT, 'scripts', 'template.html'), encoding='utf-8').read()
+page = page.replace('{{N}}', str(n)).replace('{{BARS}}', bars).replace('{{ROWS}}', trs)
+os.makedirs(os.path.join(ROOT, 'docs'), exist_ok=True)
+open(os.path.join(ROOT, 'docs', 'index.html'), 'w', encoding='utf-8').write(page)
+print(f'Built site with {n} accounts')

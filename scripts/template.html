@@ -19,17 +19,26 @@ code{background:#f4f4f4;padding:1px 4px}
 <h2>Question</h2>
 <p>AI influencers do not earn in one way. Some sell merch or products, some push followers to a link in bio, some ask people to comment a keyword and then send a link by DM, others sell courses, ebooks, subscriptions or work through agencies. This project collects public accounts and codes their visible revenue strategies, to compare how these strategies change with audience size and type of account.</p>
 
-<h2>Strategies detected ({{N}} accounts)</h2>
+<h2>First findings</h2>
+<p>Analysis notebook: <a href="https://colab.research.google.com/github/sdesfe/ai-influencer-revenue-research/blob/main/notebooks/revenue_analysis.ipynb">open in Colab</a> (runs without a GPU). Figures are from 40 accounts collected by the group on 7 December 2026, one post per account.</p>
+<ol>
+<li><b>The smallest accounts sell the method.</b> The 7 accounts that sell AI education (courses, prompt packs, bootcamps) have a median of about 11K followers and none has more than 140K. They also combine the most strategies (median 3 against 1). The AI influencer works as the advertisement for the tool or course that made her.</li>
+<li><b>Comment-to-DM belongs to that economy.</b> 5 of the 7 accounts with a comment trigger ("SAGA", "START", "LEARN", "STUDIO") sell AI education.</li>
+<li><b>Large accounts show brands and media, not shops.</b> Between 100K and 1M followers, 44% tag a brand or call themselves ambassador; a third of all accounts name a studio, agency or company behind them.</li>
+<li><b>The largest accounts show the least.</b> Two of the four accounts above 1M show no revenue strategy in bio or caption: their income is not on the page we collected.</li>
+</ol>
+
+<h2>Strategies shown ({{N}} accounts)</h2>
 {{BARS}}
 
 <h2>Accounts</h2>
-<table><thead><tr><th>Account</th><th>Followers</th><th>Revenue strategies</th><th>Bio</th><th>Sampled post</th></tr></thead>
+<table><thead><tr><th>Account</th><th>Followers</th><th>Tier</th><th>Revenue strategies</th><th>Bio</th><th>Sampled post</th></tr></thead>
 <tbody>{{ROWS}}</tbody></table>
 
 <h2>Method</h2>
-<p>Accounts are found through Instagram's "suggested for you" lists of known AI influencers (snowball sampling), keeping only accounts labelled or self-described as AI, and prioritising the largest audiences. For each account we record the bio and one recent post. A rule-based coder (<code>scripts/strategies.json</code>) tags strategies from keywords in bio and caption. This is a first pass: keyword matching misses strategies that only appear in stories, highlights, linked pages or DMs, so every automatic code should be checked by hand.</p>
-<p>Limits: one post per account is not enough to describe a strategy; follower counts are a snapshot of 7 December 2026; Instagram's AI label is not applied to every AI account.</p>
+<p>Accounts were found through Instagram's "suggested for you" lists of known AI influencers (snowball sampling). For each account the group recorded the bio and one recent post; follower counts were read from the profile. Strategies are coded with a keyword dictionary (regular expressions in the notebook) on bio and caption, checked by printing the matched words for every account. Counts are compared across follower tiers, and the language of accounts selling AI education is compared with the rest using TF-IDF.</p>
+<p>Limits: one post per account; 40 accounts, so one account moves a percentage by several points; the sample follows Instagram's recommendations; strategies in stories, highlights, linked pages or DMs are invisible; the dictionary was first proposed by an AI assistant and edited by us.</p>
 
 <h2>Add data</h2>
-<p>Add rows to <code>data/influencers.csv</code> and push. A GitHub Action re-runs the coder and rebuilds this page. Coded results are in <code>data/coded.csv</code>.</p>
+<p>Add rows to <code>data/influencers.csv</code> and push. A GitHub Action runs the notebook, which codes the accounts and writes <code>data/coded.csv</code>, and rebuilds this page.</p>
 </body></html>

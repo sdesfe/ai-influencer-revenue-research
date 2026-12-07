@@ -66,13 +66,13 @@ The dictionary was first proposed by Claude (the AI assistant we used) and then 
 """)
 code("""
 strategies = {
-    'comment_to_dm':    r"comment\\s*[“\\"']?[a-z]+|in the comments|comment below|i'?ll send you|we'?ll send you",
-    'link_in_bio':      r"link in (my )?bio|🔗|in bio|linktr\\.ee|beacons|stan\\.store|systeme\\.io|instabio|ffm\\.to|amzlink|\\.site/link|👇|↓|explore below",
+    'comment_to_dm':    r"\\bcomment\\s+[“\\"']?[a-z]+|in the comments|comment below|i'?ll send you|we'?ll send you",
+    'link_in_bio':      r"link in (?:my )?bio|🔗|in bio|linktr\\.ee|beacons|stan\\.store|systeme\\.io|instabio|ffm\\.to|amzlink|\\.site/link|👇|↓|explore below",
     'sells_ai_education': r"courses?|bootcamp|blueprint|tutorials?|prompts|learn to create|learn how|educator|skool\\.com|join the lab|how i was made|ai ofm|content closet",
     'products_or_apps': r"ebook|app store|application|font|bundle|\\$\\d+|island|lifetime access|compre comigo",
     'affiliate':        r"affiliate|commission|amzlink|referral",
     'brand_deals':      r"collabs?\\b|ambassador|powered by|work with me|helping brands|shark tank|as seen on|@chanel|@fortnite|@warnermusic|@steveaoki|@moetchandon|@fentybeauty|@trabzonspor|@imgmodels|caratlane|boat|realme",
-    'music_media':      r"stream|music|listen|out now|cover|artist|musician|youtu|tiktok|host virtual|actor|kpop|sing\\b",
+    'music_media':      r"stream|music|listen|out now|cover|artist|musician|youtu|tiktok|host virtual|actor|kpop|\\bsing\\b",
     'chat_or_subscription': r"whatsapp|chat with me|\\bchat\\b|subscribe|fanvue",
     'run_by_company':   r"created by|birthed by|powered by|by @|meta ent|locus-x|@aww\\.tokyo|#magalu|agency|aigency|viatalents|houseofplayer|blurstudios|ceo of",
 }
@@ -152,8 +152,9 @@ md("""
 The comment-to-DM strategy leaves a trace in the caption: a trigger word. We extract it.
 """)
 code("""
-trigger = r"(?:comment|drop)\\s*[“\\"']?([a-z]+)[”\\"']?"
-df['trigger_word'] = df['post_caption'].str.lower().str.findall(trigger).str.join(', ')
+trigger = r"(?:\\bcomment|\\bdrop)\\s+[“\\"']?([a-z]+)[”\\"']?"
+found = df['post_caption'].str.lower().str.findall(trigger)
+df['trigger_word'] = found.apply(lambda words: ', '.join(w for w in words if w != 'below'))   # "comment below" has no trigger word
 df.loc[df['comment_to_dm'] == 1, ['handle', 'followers', 'trigger_word']].sort_values('followers', ascending=False)
 """)
 
@@ -227,6 +228,13 @@ df.drop(columns=['text']).to_csv('coded_influencers.csv', index=False)
 """)
 
 md("""
+## 10. First findings (to be checked)
+
+1. **The smallest accounts sell the method.** The 7 accounts that sell AI education (courses, prompt packs, bootcamps) have a median of about 11K followers, and none has more than 140K. They also use the most strategies at once (median 3 against 1). Their audience seems to be people who want to become AI creators themselves: the AI influencer is here the advertisement for the tool that made her.
+2. **Comment-to-DM belongs to that same economy.** 5 of the 7 accounts with a comment trigger ("SAGA", "START", "LEARN", "STUDIO") sell AI education. The two large accounts that use it (fit_aitana, katsukokoiso.ai) promote a game link and a music video, not a product.
+3. **Large accounts show brands and media, not shops.** Between 100K and 1M followers, 44% tag a brand or call themselves ambassador, and many present themselves as music or media projects. A third of all accounts name a studio, agency or company behind them.
+4. **The largest accounts show the least.** Two of the four accounts above 1M show no revenue strategy at all in bio or caption. Their income (if any) is not on the page we collected, which is the main limit of this method.
+
 **Decision log (first attempt).** (1) Sample: 40 accounts found by snowball sampling through "suggested for you", biased towards accounts similar to the starting ones. (2) One post per account; four rows have no post link but a profile link, so their "caption" is the latest post we saw. (3) Followers read on 7 Dec 2026. (4) Strategy dictionary proposed by an AI assistant and edited by us; matched on bio + caption, lowercased. (5) Tiers at 10K, 100K and 1M followers. (6) A phone number in one caption was removed before publishing the data.
 """)
 

@@ -1,4 +1,4 @@
-name: Build site
+name: Run analysis and build site
 on:
   push:
     paths: ["data/influencers.csv", "scripts/**"]
@@ -12,9 +12,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: python scripts/build.py
+      - run: pip install pandas matplotlib seaborn scikit-learn nbformat nbconvert ipykernel
+      - run: python scripts/make_notebook.py
+      - run: jupyter nbconvert --to notebook --execute --inplace notebooks/revenue_analysis.ipynb
+      - run: cp notebooks/coded_influencers.csv data/coded.csv && python scripts/build.py
       - run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add docs data/coded.csv
-          git diff --cached --quiet || git commit -m "Rebuild site" && git push
+          git add docs data/coded.csv notebooks/revenue_analysis.ipynb
+          git diff --cached --quiet || (git commit -m "Rerun analysis and rebuild site" && git push)
